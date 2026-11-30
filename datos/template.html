@@ -55,6 +55,19 @@ tr.pick td{background:color-mix(in srgb,#ffd400 40%,transparent)}
 <div class="wrap">
   <header><h1>Cotizador <b>Megamoto</b></h1><span class="fecha" id="fecha"></span></header>
 
+  <div class="card" id="libre">
+    <label class="t" for="lval">Monto libre a financiar con tarjeta</label>
+    <input id="lval" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 1.200.000">
+    <div class="gap" id="lpasos"></div>
+    <div class="gap"><label class="chk"><input type="checkbox" id="l7" checked>Sumar 7% (saldo después de un anticipo)</label></div>
+    <p class="hint" id="lhint">Poné cualquier monto y te muestro las cuotas en todos los planes. No hace falta elegir moto.</p>
+    <div class="tw" style="margin-top:8px"><table id="lt"></table></div>
+    <div id="lbtns" style="display:none">
+      <canvas id="lcv" width="1080" height="10" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block;margin-top:10px"></canvas>
+      <div class="two"><button class="btn" id="lcpimg">Copiar imagen</button><button class="btn sec" id="lcptxt">Copiar mensaje</button></div>
+    </div>
+  </div>
+
   <div class="card">
     <label class="t" for="q">Moto</label>
     <input id="q" type="text" placeholder="Buscar: trk 502, dr, orbit..." autocomplete="off">
@@ -296,6 +309,43 @@ $('#dlimg').onclick=()=>{if(!st.moto)return;const a=document.createElement('a');
 
 $('#copy').onclick=async()=>{const t=$('#txt').value;if(!t)return;try{await navigator.clipboard.writeText(t)}catch(e){$('#txt').select();document.execCommand('copy')}const b=$('#copy');b.textContent='Copiado';b.classList.add('ok');setTimeout(()=>{b.textContent='Copiar mensaje';b.classList.remove('ok')},1500)};
 setModo('ant');
+
+// ---------- monto libre ----------
+const lval=$('#lval'), lpick={n:12};
+$('#lpasos').innerHTML=[-500000,-100000,100000,500000].map(p=>`<button type="button" class="chk" data-p="${p}">${p>0?'+':'−'}${Math.abs(p).toLocaleString('es-AR')}</button>`).join('');
+function libreRows(){const v=num(lval.value), k=$('#l7').checked?1.07:1;return v?PLAZOS.map(n=>{const cupo=v*k*REC[n];return {n,cuota:cupo/n,cupo}}):[]}
+function renderLibre(){
+  const v=num(lval.value), rows=libreRows(), k=$('#l7').checked;
+  $('#lhint').textContent=v?`Monto ${fmt(v)}${k?' + 7% = '+fmt(v*1.07):''} con tarjeta. Tocá una fila para resaltarla en la imagen.`:'Poné cualquier monto y te muestro las cuotas en todos los planes. No hace falta elegir moto.';
+  $('#lt').innerHTML=rows.length?`<tr><th>Cuotas</th><th>Valor cuota</th><th>Total con tarjeta</th></tr>`+rows.map(r=>`<tr data-n="${r.n}" class="${r.n===lpick.n?'pick':''}" style="cursor:pointer"><td><b>${r.n} cuotas</b></td><td>${fmt(r.cuota)}</td><td>${fmt(r.cupo)}</td></tr>`).join(''):'';
+  $('#lbtns').style.display=rows.length?'block':'none';
+  if(rows.length) dibujarLibre(v,rows);
+}
+function libreTxt(){const v=num(lval.value);return `Financiando ${fmt(v)} con tarjeta de credito te quedaria asi:\n`+libreRows().map(r=>`*${r.n} cuotas de ${fmt(r.cuota)}*`).join('\n')}
+function dibujarLibre(v,rows){
+  const c=$('#lcv'), W=1080, P=56, RH=88, top=250, th=64, foot=190, H=top+th+rows.length*RH+foot;
+  c.width=W;c.height=H;const x=c.getContext('2d'), F='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#14161a';x.fillRect(0,0,W,170);
+  x.textAlign='left';x.fillStyle='#ff4d5e';x.font='700 26px '+F;x.fillText('MEGAMOTO TIGRE',P,62);
+  x.fillStyle='#fff';x.font='800 56px '+F;x.fillText('Financiando '+fmt(v),P,132);
+  x.fillStyle='#1b1d21';x.font='700 32px '+F;x.fillText('Con tarjeta de crédito bancaria',P,222);
+  const cols=[['Cuotas',P,'left'],['Valor cuota',640,'right'],['Total con tarjeta',W-P,'right']];
+  let y=top+th-20;x.font='600 24px '+F;x.fillStyle='#6b7078';cols.forEach(([t,cx,al])=>{x.textAlign=al;x.fillText(t,cx,y)});
+  x.fillStyle='#e2e2dc';x.fillRect(P,top+th-4,W-2*P,2);y=top+th;
+  rows.forEach(r=>{if(r.n===lpick.n){x.fillStyle='#ffd400';x.fillRect(P-16,y+6,W-2*P+32,RH-12)}
+    x.fillStyle='#14161a';x.textAlign='left';x.font='800 40px '+F;x.fillText(r.n+' CUOTAS',P,y+58);
+    x.textAlign='right';x.font='800 40px '+F;x.fillText(fmt(r.cuota),640,y+58);x.font='600 34px '+F;x.fillText(fmt(r.cupo),W-P,y+58);y+=RH});
+  x.textAlign='left';x.fillStyle='#e2e2dc';x.fillRect(P,y+16,W-2*P,2);
+  x.fillStyle='#c8102e';x.font='800 28px '+F;x.fillText('TARJETA DE CRÉDITO BANCARIA',P,y+66);
+  x.fillStyle='#6b7078';x.font='500 22px '+F;x.fillText('Cotización del '+new Date().toLocaleDateString('es-AR')+'. Valores sujetos a modificación.',P,y+144);
+  x.textAlign='right';x.fillStyle='#14161a';x.font='800 30px '+F;x.fillText(ASESOR.nombre+' · '+ASESOR.tel,W-P,y+66);
+}
+lval.oninput=()=>{const v=num(lval.value);lval.value=v?v.toLocaleString('es-AR'):'';renderLibre()};
+$('#lpasos').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const v=Math.max(0,num(lval.value)+(+b.dataset.p));lval.value=v?v.toLocaleString('es-AR'):'';renderLibre()};
+$('#l7').onchange=renderLibre;
+$('#lt').onclick=e=>{const r=e.target.closest('tr[data-n]');if(!r)return;lpick.n=+r.dataset.n;renderLibre()};
+$('#lcpimg').onclick=()=>{const btn=$('#lcpimg');$('#lcv').toBlob(async bl=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':bl})]);aviso(btn,'Copiada: pegala en WhatsApp')}catch(e){aviso(btn,'No se pudo copiar')}},'image/png')};
+$('#lcptxt').onclick=async()=>{try{await navigator.clipboard.writeText(libreTxt())}catch(e){}aviso($('#lcptxt'),'Copiado')};
 </script>
 </body>
 </html>
