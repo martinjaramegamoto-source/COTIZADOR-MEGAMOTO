@@ -108,6 +108,9 @@ d = F('ika')
 for mod, img in d['img'].items():
     put(mod, d['base'] + img)
 
+# Benda: foto oficial (bendamoto.com)
+put('NAPOLEON 500', 'https://bendaen-wp.oss-us-west-1.aliyuncs.com/products/Moto/Napoleonbob500/color/Gray%20Moon.png')
+
 # ---------- fichas detalladas de las prioritarias (doc del proyecto catalogo-specs.md) ----------
 DET = {
  '800 XPRO': dict(motor='Bicilíndrico DOHC 8v, refrigeración líquida', cc='799 cc', hp='94,5 CV', par='80 Nm', caja='6 velocidades + quickshifter',
