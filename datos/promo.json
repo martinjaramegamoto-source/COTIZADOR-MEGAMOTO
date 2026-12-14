@@ -1,6 +1,13 @@
 {
- "vence": "2026-11-06",
- "nota": "promo suspendida el 07/11: contado a precio de lista Mur",
- "fuente": "Super oferta noviembre 2026: precio solo moto + patentamiento por separado. Facturacion: preguntar.",
- "motos": {}
+ "vence": "2026-12-31",
+ "nota": "precio promo hasta el 31/12, con el patentamiento en el día incluido",
+ "leyenda": "Promo de contado hasta el 31/12/2026: el precio ya incluye el patentamiento en el día. Las cuotas usan la lista normal.",
+ "fuente": "Mur, 14/12/2026: Blitz base, Blitz full, S2 base, Slalom base y full. Valor con patentamiento en el día incluido. Slalom confirmada por Martín 14/12.",
+ "motos": {
+  "BLITZ ONE START": 1540000,
+  "BLITZ ONE FULL": 1835000,
+  "S2 START": 2099000,
+  "Slalom 110 BASE": 1340000,
+  "Slalom 110 FULL": 1590000
+ }
 }

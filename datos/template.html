@@ -136,9 +136,11 @@ $('#fecha').textContent='Precios al '+DATA.fecha;
 const promoVig = new Date()<=new Date(DATA.promo.vence+'T23:59:59');
 function contado(m){
   // promo: [precio solo moto, patentamiento]. AMBA = moto + patente; interior / solo moto = moto.
+  // promo como numero: precio de contado ya patentado (GBA). Interior sin promo (precio normal sin patentar).
   const pr=(DATA.promo.motos||{})[m.modelo];
-  if(promoVig&&pr) return {amba:pr[0]+pr[1], caba:pr[0]+pr[1]+((m.caba||m.gba)-m.gba), int:pr[0], promo:true};
-  return {amba:m.gba, caba:m.caba||m.gba, int:m.pvp, promo:false};
+  if(promoVig&&typeof pr==='number') return {amba:pr, caba:pr+((m.caba||m.gba)-m.gba), int:m.pvp, promo:true, promoInt:false};
+  if(promoVig&&pr) return {amba:pr[0]+pr[1], caba:pr[0]+pr[1]+((m.caba||m.gba)-m.gba), int:pr[0], promo:true, promoInt:true};
+  return {amba:m.gba, caba:m.caba||m.gba, int:m.pvp, promo:false, promoInt:false};
 }
 
 // ---------- calculo tarjeta ----------
@@ -203,7 +205,7 @@ $('#simt').onclick=e=>{const r=e.target.closest('tr[data-n]');if(!r)return;st.pi
 function render(){
   const m=st.moto; if(!m) return;
   const b=bases(m), amba=b.amba;
-  const c=contado(m);
+  const c=contado(m); if(!amba) c.promo=c.promoInt;
   const precioContado=b.caba?c.caba:amba?c.amba:c.int;
   const pAnt=b.prenAnt;
   const cuotas=[...st.cuotas].sort((a,b)=>a-b);
@@ -215,7 +217,7 @@ function render(){
   if(m.prenAnt) h+=`<tr><td>Prendario Banco Patagonia${b.caba?' (CABA)':''}: anticipo ${fmt(pAnt)} + ${m.prenN||12} cuotas ${m.prenUva?'UVA (ajustan por inflacion)':'fijas'}</td><td>${fmt(m.prenCuota)}</td><td>-</td><td><b>${fmt(pAnt+(m.prenN||12)*m.prenCuota)}</b></td></tr>`;
   else h+=`<tr><td colspan="4" class="muted">Sin plan prendario cargado para esta moto</td></tr>`;
   h+=`</table></div>`;
-  if(c.promo) h+=`<p class="muted">Promo de contado (efectivo, transferencia o 1 pago con tarjeta) hasta el ${DATA.promo.vence.split('-').reverse().join('/')}. Facturación: preguntar. Las cuotas usan la lista normal.</p>`;
+  if(c.promo) h+=`<p class="muted">${DATA.promo.leyenda||`Promo de contado (efectivo, transferencia o 1 pago con tarjeta) hasta el ${DATA.promo.vence.split('-').reverse().join('/')}. Facturación: preguntar. Las cuotas usan la lista normal.`}</p>`;
   $('#res').innerHTML=h;
 
   // simulador
